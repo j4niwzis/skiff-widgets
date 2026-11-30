@@ -66,7 +66,7 @@ if(COMMAND cme_declare_port AND NOT TARGET skiff::core)
     NAME skiff
     PROVIDES skiff
     GITHUB_REPOSITORY j4niwzis/skiff
-    GIT_TAG 0d89844d1d20fa9f5aebff0906ee605a78ec6549
+    GIT_TAG f558ef766c59a014feb56d1d6679abb2fdbeb874
     VERSION 0.1.0
   )
 endif()
@@ -252,6 +252,12 @@ if(SKIFF_WIDGETS_INSTALL)
     "include(CMakeFindDependencyMacro)\n"
     "find_dependency(skiff)\n"
     "include(\"\${CMAKE_CURRENT_LIST_DIR}/skiffWidgetsTargets.cmake\")\n")
+  # And which version it is: find_package(skiff-widgets 0.1.0) -- mux's --
+  # passes over a config file that does not say, as one of no version.
+  include(CMakePackageConfigHelpers)
+  write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/skiff-widgetsConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMinorVersion)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/skiff-widgetsConfig.cmake"
+                "${CMAKE_CURRENT_BINARY_DIR}/skiff-widgetsConfigVersion.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/skiff-widgets)
 endif()
