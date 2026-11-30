@@ -684,6 +684,13 @@ template <class Self, class N> struct NamedOnScene : skiff::compose::Named<Named
 template <class Self, class D> struct Named {
   D fView;
   explicit Named(D view) : fView(std::move(view)) {}
+  // Made in place from what the expression makes, as SKIFF_NAMED makes a
+  // named view now: it hands the constructor the expression, not what the
+  // expression made, and a base with only the constructor above was no
+  // base of its -- every SKIFF_NAMED over skiff.ui failed to compile.
+  template <class Make>
+    requires std::same_as<std::invoke_result_t<Make &>, D>
+  explicit Named(std::in_place_t, Make make) : fView(make()) {}
   void onKey();
   void onPointer();
   void onText();
