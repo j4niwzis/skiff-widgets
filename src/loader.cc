@@ -67,9 +67,15 @@ private:
   void act() { std::invoke(fOnPress); }
 
 public:
-  [[nodiscard]] bool settling() const { return this->visible() && !fStopped; }
+  // Turning while it is seen: shown, and drawn at the last frames. One shown
+  // but not drawn -- in a list's row a screen below the view, made and laid
+  // out with it, its picture never asked for (a picture is wanted as it is
+  // drawn) -- turned for good, marked at every frame: the window never idle,
+  // a slow board's every frame a tick and a layout for a loader no one saw.
+  // Drawn again, it turns again from there (drawSelf marks it).
+  [[nodiscard]] bool settling() const { return this->visible() && !fStopped && this->seen(); }
   // Turning while it shows; hidden, not ticked -- nor repainted each frame.
-  [[nodiscard]] bool wantsTick() const { return fState.fVisible && fState.fAlpha > 0.001f; }
+  [[nodiscard]] bool wantsTick() const { return fState.fVisible && fState.fAlpha > 0.001f && this->seen(); }
   void update(double nowMs) {
     fAngle = static_cast<float>(std::fmod(nowMs * 0.36, 360.0));  // a turn a second
     // Repainted only while it shows: a hidden one, gone into by a walk that
@@ -79,6 +85,11 @@ public:
     }
   }
   template <class P> void drawSelf(P &p, float alpha) {
+    // Seen now: ticked from the next frame, where it had stopped unseen.
+    const std::uint64_t now = skiff::scene::work::frameNumber();
+    if (!this->seen())
+      skiff::scene::work::mark(fState.fId);
+    fDrawnAt = now;
     const skia::SkRect &box = fState.fBounds;
     const float line = std::max(2.0f, box.width() / 22.0f);
     const float inset = box.width() * 0.14f;
@@ -100,6 +111,15 @@ public:
   }
 
 private:
+  // Drawn at the last two frames finished (the frame's draw comes after its
+  // end): not drawn since, not seen. Never drawn yet: seen for its first two
+  // frames -- turning, frames asked for, so that one in view is drawn there.
+  [[nodiscard]] bool seen() const {
+    const std::uint64_t now = skiff::scene::work::frameNumber();
+    return now <= (fDrawnAt != 0 ? fDrawnAt : fMadeAt) + 2;
+  }
+  std::uint64_t fMadeAt = skiff::scene::work::frameNumber();
+  std::uint64_t fDrawnAt = 0;
   std::optional<float> fProgress;
   float fAngle = 0.0f;
   bool fStopped = false;
