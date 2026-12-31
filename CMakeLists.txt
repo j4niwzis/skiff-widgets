@@ -66,7 +66,7 @@ if(COMMAND cme_declare_port AND NOT TARGET skiff::core)
     NAME skiff
     PROVIDES skiff
     GITHUB_REPOSITORY j4niwzis/skiff
-    GIT_TAG 43792d7944067b1b0ee1f1482c92eef8064224fd
+    GIT_TAG a4553536ede0a88368256cc81354066fbfa84d36
     VERSION 0.1.0
   )
 endif()
